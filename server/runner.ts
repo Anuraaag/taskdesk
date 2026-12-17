@@ -6425,7 +6425,9 @@ export async function drain(maxMs: number): Promise<{ parked: number; forced: nu
 }
 
 /** A task in Working that never got a session or a turn: the start of a new task was cut off by a restart. */
-export function neverStarted(t: Pick<Task, 'status' | 'busy' | 'sessionId' | 'pending' | 'queue' | 'placeWait' | 'lostSession'>): boolean {
+export function neverStarted(t: Pick<Task, 'status' | 'busy' | 'sessionId' | 'pending' | 'queue' | 'placeWait' | 'place' | 'macWait' | 'lostSession'>): boolean {
+  // A chat can already be waiting for its computer before the first session starts.
+  if (t.macWait && t.place === MAC_PLACE) return false;
   // A task that waits for room (placement.ts) started on purpose: retryPlaceWaits starts it. One whose session was
   // lost (lostSession) did start: it waits for its retry (waitingForRetry), and its first prompt must not go again.
   return t.status === 'working' && !t.busy && !t.sessionId && !t.pending && !t.queue.length && !t.placeWait && !t.lostSession;

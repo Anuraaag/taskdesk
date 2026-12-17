@@ -1508,6 +1508,9 @@ test('neverStarted: a new task whose start a restart cut off (folder or place ch
   assert.equal(neverStarted({ ...base, busy: true }), false);
   assert.equal(neverStarted({ ...base, status: 'input' }), false);
   assert.equal(neverStarted({ ...base, pending: 'limit' }), false);
+  const onComputer = { ...base, place: 'my-mac' };
+  assert.equal(neverStarted(onComputer), true);
+  assert.equal(neverStarted({ ...onComputer, macWait: 1 }), false, 'the chat is already waiting for its computer');
   assert.equal(neverStarted({ ...base, lostSession: true }), false, 'a lost session waits for its retry: the first prompt must not go again');
 });
 
